@@ -1,0 +1,46 @@
+config {
+  type: "table",
+  description: "This table enriches the NYC Yellow Taxi trip data for 2018. It calculates the trip duration in minutes and the average speed of the trip in miles per hour. It also filters out trips with no distance or duration.",
+  columns: {
+    trip_duration_minutes: "The total duration of the taxi trip in minutes.",
+    average_speed_mph: "The average speed of the taxi trip in miles per hour."
+  },
+  assertions: {
+      rowConditions: [
+        'average_speed_mph > 0'
+      ]
+    }
+}
+
+-- This query transforms the source taxi data.
+-- 1. Calculates trip duration using TIMESTAMP_DIFF.
+-- 2. Calculates average speed, handling potential division by zero errors.
+-- 3. Filters for trips with a valid distance and duration.
+WITH
+  trips_with_duration AS (
+    SELECT
+      *,
+      TIMESTAMP_DIFF(dropoff_datetime, pickup_datetime, MINUTE) AS trip_duration_minutes
+    FROM
+      ${ref("taxi_trips")} TABLESAMPLE SYSTEM (1 PERCENT)
+    WHERE
+      trip_distance > 0
+  )
+SELECT
+  pickup_datetime,
+  dropoff_datetime,
+  passenger_count,
+  trip_distance,
+  fare_amount,
+  tolls_amount,
+  total_amount,
+  trip_duration_minutes,
+  -- Calculate average speed, avoiding division by zero
+  SAFE_DIVIDE(
+    trip_distance,
+    trip_duration_minutes / 60
+  ) AS average_speed_mph
+FROM
+  trips_with_duration
+WHERE
+  trip_duration_minutes > 0

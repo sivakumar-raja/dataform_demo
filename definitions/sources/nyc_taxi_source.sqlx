@@ -1,0 +1,6 @@
+config {
+  type: "declaration",
+  database: "peak-theorem-459411-u6",
+  schema: "nyc_taxi",
+  name: "taxi_trips"
+}

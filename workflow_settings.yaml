@@ -1,4 +1,4 @@
 defaultProject: peak-theorem-459411-u6
-defaultDataset: dataform
+defaultDataset: nyc_taxi
 defaultAssertionDataset: dataform_assertions
 dataformCoreVersion: 3.0.26
