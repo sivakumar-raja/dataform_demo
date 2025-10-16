@@ -1,0 +1,11 @@
+config {
+    type: "assertion",
+    name: "assert_minimum_trip_count"
+}
+
+
+SELECT
+  'total_amount < 0' AS failing_row_condition,
+  total_amount
+FROM ${ref("taxi_trips")}
+WHERE (total_amount < 0)

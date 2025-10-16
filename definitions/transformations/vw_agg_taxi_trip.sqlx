@@ -1,0 +1,29 @@
+config {
+    type: "view",
+    description: "This view gives us the insights on the total collection per day level",
+    columns: {
+        travel_date: "The date of the travel",
+        total_collection: "The overall sum of all the trip value"
+    },
+    assertions: {
+        rowConditions: [
+            'total_collection > 0'
+        ]
+    }
+}
+
+WITH
+  trips_with_date AS (
+  SELECT
+    DATE(pickup_datetime) AS pickup_date,
+    DATE(dropoff_datetime) AS dropoff_date,
+    total_amount
+  FROM
+    ${ref("agg_taxi_trips")} )
+SELECT
+  pickup_date AS travel_date,
+  SUM(total_amount) AS total_collection
+FROM
+  trips_with_date
+GROUP BY
+  pickup_date
